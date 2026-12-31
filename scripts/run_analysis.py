@@ -49,7 +49,7 @@ def load_real_trees(path: pathlib.Path) -> pd.DataFrame:
 def summarize_orig_gps_precision(path: pathlib.Path) -> pd.DataFrame:
     if not path.exists() or path.stat().st_size < 200:
         return pd.DataFrame()
-    df = pd.read_csv(path, na_values=["-9999", -9999, "NA", ""])
+    df = pd.read_csv(path, encoding="latin-1", na_values=["-9999", -9999, "NA", ""])
     if "Precision" in df.columns:
         df["precision_m"] = pd.to_numeric(df["Precision"], errors="coerce")
     else:
@@ -113,7 +113,8 @@ def main() -> int:
         print(gps_tbl.to_string(index=False))
 
     # 3. Multi-scale plot geolocation error propagation directly on real stem maps
-    sigmas = [2.0, 5.0, 10.0, 15.0, 20.0]
+    # Calibrated to measured Mondah under-canopy GPS precision (median 4.0 m, p90 8.0 m, max 9.0 m)
+    sigmas = [2.0, 4.0, 6.0, 8.0, 10.0]
     scales = [25.0, 50.0]  # 0.0625 ha vs 0.25 ha subplots fit inside 1-ha plots with margin
     all_rows = []
     for side in scales:

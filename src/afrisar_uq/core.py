@@ -125,7 +125,7 @@ def propagate_stem_shift_errors(
 ) -> pd.DataFrame:
     """Propagate isotropic Gaussian plot-center errors across real stem maps."""
     sigmas = list(sigmas_m)
-    max_shift = max(sigmas) * 2.5
+    max_shift = max(sigmas) * 1.5
     windows = sample_interior_windows(
         trees_df,
         side_m=side_m,

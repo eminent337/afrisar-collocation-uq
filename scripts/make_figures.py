@@ -100,7 +100,7 @@ def main() -> None:
                 )
         ax.set_xlabel("Plot-Center Geolocation Error 1-sigma [m]")
         ax.set_ylabel("90% Conformal Half-Width [+/- Mg/ha]")
-        ax.set_title("Leave-One-Plot-Out 90% Conformal Uncertainty Bounds (Labels = Actual Coverage)", fontweight="bold")
+        ax.set_title("LOPO 90% Conformal Bounds (Labels = Actual Coverage)", fontweight="bold", fontsize=11.5)
         ax.legend(frameon=False)
         fig.tight_layout()
         fig.savefig(FIGS / "fig3_conformal_lopo_bounds.png")
