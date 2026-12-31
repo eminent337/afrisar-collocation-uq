@@ -147,9 +147,12 @@ def propagate_stem_shift_errors(
     for w in windows:
         x, y, agb = grouped[w["plot"]]
         for sigma in sigmas:
-            dx = np.clip(rng.normal(0.0, sigma, size=n_draws), -max_shift, max_shift)
-            dy = np.clip(rng.normal(0.0, sigma, size=n_draws), -max_shift, max_shift)
-            for ex, ey in zip(dx, dy):
+            raw_dx = rng.normal(0.0, sigma, size=n_draws)
+            raw_dy = rng.normal(0.0, sigma, size=n_draws)
+            clipped = (np.abs(raw_dx) > max_shift) | (np.abs(raw_dy) > max_shift)
+            dx = np.clip(raw_dx, -max_shift, max_shift)
+            dy = np.clip(raw_dy, -max_shift, max_shift)
+            for ex, ey, was_clip in zip(dx, dy, clipped):
                 obs_agb = window_agb_ha(x, y, agb, w["cx"] + float(ex), w["cy"] + float(ey), side_m)
                 rows.append(
                     {
@@ -158,6 +161,7 @@ def propagate_stem_shift_errors(
                         "side_m": float(side_m),
                         "area_ha": w["area_ha"],
                         "sigma_m": float(sigma),
+                        "clipped": bool(was_clip),
                         "true_agb_ha": w["true_agb_ha"],
                         "obs_agb_ha": obs_agb,
                         "err_agb_ha": obs_agb - w["true_agb_ha"],

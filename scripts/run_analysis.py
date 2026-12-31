@@ -159,6 +159,7 @@ def main() -> int:
                 "rel_rmse_pct": round(rel_rmse_pct, 2),
                 "conformal_90_hw_ha": round(float(np.mean(halfwidths)), 2),
                 "conformal_90_lopo_cov": round(float(np.mean(covered)), 4),
+                "clip_pct": round(100.0 * float(grp["clipped"].mean()), 2) if "clipped" in grp.columns else 0.0,
             }
         )
 

@@ -151,8 +151,8 @@ def main() -> None:
 
     val_summary = pd.DataFrame(
         [
-            {"scale": "1.0 ha (n=15 plots)", "n": len(df1), **{k: round(v, 3) for k, v in m1.items()}},
-            {"scale": "0.25 ha (n=60 subplots)", "n": len(df025), **{k: round(v, 3) for k, v in m025.items()}},
+            {"scale": f"1.0 ha (n={len(df1)}/{len(p1_df)} plots)", "n": len(df1), **{k: round(v, 3) for k, v in m1.items()}},
+            {"scale": f"0.25 ha (n={len(df025)}/{len(p025_df)} subplots)", "n": len(df025), **{k: round(v, 3) for k, v in m025.items()}},
         ]
     )
     val_summary.to_csv(TABLES / "mondah_field_vs_50m_map_validation.csv", index=False)

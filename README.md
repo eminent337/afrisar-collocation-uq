@@ -1,65 +1,86 @@
 # afrisar-collocation-uq
 
-**Real tropical forest plot geolocation error propagation and leave-one-plot-out (LOPO) conformal biomass uncertainty using NASA AfriSAR Gabon (2016) field-measured plots and individual tree stem maps.**
+**Real tropical forest plot geolocation error propagation, field-to-map validation, airborne LVIS LiDAR + L-band PolInSAR ablation, and leave-one-plot-out (LOPO) split conformal uncertainty using NASA AfriSAR Gabon (2016) data.**
 
 ## Real Data Sources (NASA ORNL DAAC)
 
 1. **AfriSAR Mondah Individual-Tree & Original GPS Dataset (`ORNL DAAC 1580`):**
    `https://doi.org/10.3334/ORNLDAAC/1580`
-   - **6,632 valid live tropical trees** with exact UTM `x, y` stem coordinates, DBH, measured height, wood specific gravity, and Chave (2014) AGB across **15 1-ha plots** in Mondah Forest, Gabon.
-   - **375 original under-canopy field GPS fixes** (`Mondah_Field_Data_OrigCoords.csv`) with receiver precision estimates.
-2. **AfriSAR Gabon 4-Site Plot Summary & AGB Maps (`ORNL DAAC 1681`):**
+   - **6,632 valid live stems** with UTM `x, y` coordinates, DBH, height, wood specific gravity, and Chave (2014) AGB across **15 1-ha plots** in Mondah Forest, Gabon.
+   - **375 original under-canopy field GPS fixes** (`Mondah_Field_Data_OrigCoords.csv`).
+   - *Note:* `ORNL DAAC 1580` contains all live measured stems (`6,632`), whereas the `ORNL DAAC 1681` synthesis table (`AfriSAR_AGB_Maps_PlotDetails.csv`) reports `4,050` Mondah stems using its harmonized plot-synthesis cutoff.
+2. **AfriSAR Gabon 4-Site Plot Summary & `50 m` AGB Maps (`ORNL DAAC 1681`):**
    `https://doi.org/10.3334/ORNLDAAC/1681`
-   - **40 real tropical forest plots**, **62.5 ha**, **23,215 field-measured stems** across **Mondah**, **Lope**, **Rabi**, and **Mabounie** (Gabon).
+   - **40 real plots**, **62.5 ha**, **23,215 stems** across **Mondah**, **Lope**, **Rabi**, and **Mabounie** (`159,006` valid `50 m` map pixels).
+3. **Airborne LVIS LiDAR (`ORNL DAAC 1775`, `25 m`):** `RH98`, `RH50`, `canopy_cover`, `total_PAI`.
+4. **L-Band PolInSAR / NISAR-Precursor Radar (`ORNL DAAC 1601`):** cross-pol HV backscatter, PolInSAR canopy height, and canopy height uncertainty.
 
 ## Key Verified Results
 
-### 1. Real Under-Canopy Field GPS Precision (Mondah, `n = 375` fixes)
+### 1. Measured Under-Canopy Field GPS Precision (Mondah, `n = 375` fixes)
 
-| Median Precision [m] | Mean Precision [m] | 90th Percentile [m] | Max [m] |
+| Median [m] | Mean [m] | 90th Percentile [m] | Max [m] |
 |---:|---:|---:|---:|
-| **4.0 m** | **4.41 m** | **8.0 m** | **9.0 m** |
+| **4.0** | **4.41** | **8.0** | **9.0** |
 
 ### 2. Multi-Scale Plot-Shift Error on Real Stem Maps (`6,632` Live Trees, `3,000` Draws/Bin)
 
-| Plot Size | Geolocation `1-sigma` [m] | Mean True AGB [Mg/ha] | AGB RMSE [Mg/ha] | AGB MAE [Mg/ha] | Relative RMSE [%] | 90% Conformal HW [+/- Mg/ha] | Actual LOPO Coverage |
+| Plot Size | `sigma` [m] | RMSE [Mg/ha] | MAE [Mg/ha] | Rel. RMSE [%] | 90% Conformal HW | Marginal LOPO Cov | Clip [%] |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **25 x 25 m (0.0625 ha)** | 2.0 | 106.99 | 76.63 | 20.04 | **71.6%** | +/-38.51 | 89.3% |
-| **25 x 25 m (0.0625 ha)** | **4.0** *(median GPS)* | 106.99 | **102.51** | **32.31** | **95.8%** | **+/-67.97** | **89.2%** |
-| **25 x 25 m (0.0625 ha)** | 6.0 | 106.99 | 113.27 | 41.46 | 105.9% | +/-92.64 | 89.4% |
-| **25 x 25 m (0.0625 ha)** | 8.0 | 106.99 | 123.11 | 48.73 | 115.1% | +/-116.07 | 89.7% |
-| **25 x 25 m (0.0625 ha)** | 10.0 | 106.99 | 135.00 | 54.83 | **126.2%** | +/-128.56 | 89.7% |
-| **50 x 50 m (0.25 ha)** | 2.0 | 112.81 | 23.59 | 7.83 | **20.9%** | +/-19.81 | 89.4% |
-| **50 x 50 m (0.25 ha)** | **4.0** *(median GPS)* | 112.81 | **39.00** | **14.32** | **34.6%** | **+/-32.39** | **89.2%** |
-| **50 x 50 m (0.25 ha)** | 6.0 | 112.81 | 48.38 | 19.43 | 42.9% | +/-42.81 | 89.4% |
-| **50 x 50 m (0.25 ha)** | 8.0 | 112.81 | 54.96 | 23.49 | 48.7% | +/-57.59 | 89.6% |
-| **50 x 50 m (0.25 ha)** | 10.0 | 112.81 | 62.38 | 28.22 | **55.3%** | +/-74.35 | 89.5% |
+| **25 x 25 m (0.0625 ha)** | 2.0 | 76.63 | 20.04 | 71.6% | +/-38.51 | 89.3% | 0.00% |
+| **25 x 25 m (0.0625 ha)** | **4.0** | **102.51** | **32.31** | **95.8%** | **+/-67.97** | **89.2%** | **0.10%** |
+| **25 x 25 m (0.0625 ha)** | 6.0 | 113.27 | 41.46 | 105.9% | +/-92.64 | 89.4% | 2.23% |
+| **25 x 25 m (0.0625 ha)** | 8.0 | 123.11 | 48.73 | 115.1% | +/-116.07 | 89.7% | 12.20% |
+| **25 x 25 m (0.0625 ha)** | 10.0 | 135.00 | 54.83 | 126.2% | +/-128.56 | 89.7% | 25.53% |
+| **50 x 50 m (0.25 ha)** | 2.0 | 23.59 | 7.83 | 20.9% | +/-19.81 | 89.4% | 0.00% |
+| **50 x 50 m (0.25 ha)** | **4.0** | **39.00** | **14.32** | **34.6%** | **+/-32.39** | **89.2%** | **0.10%** |
+| **50 x 50 m (0.25 ha)** | 6.0 | 48.38 | 19.43 | 42.9% | +/-42.81 | 89.4% | 2.23% |
+| **50 x 50 m (0.25 ha)** | 8.0 | 54.96 | 23.49 | 48.7% | +/-57.59 | 89.6% | 12.20% |
+| **50 x 50 m (0.25 ha)** | 10.0 | 62.38 | 28.22 | 55.3% | +/-74.35 | 89.5% | 25.53% |
 
-### 3. Main Takeaway
+*Caveats:*
+- Draws are clamped to `+/-15 m` (`1.5 x max(sigma)`) to remain inside each 1-ha plot boundary. The headline `4.0 m` finding is virtually unclipped (`0.10%`); values at `8.0 m` (`12.2%`) and `10.0 m` (`25.5%`) underestimate unclipped Gaussian tails.
+- LOPO split conformal coverage is **marginal** (pooled across heterogeneous plots, `2-264 Mg/ha`), not guaranteed conditionally for every individual plot.
 
-At the **actual median under-canopy field GPS precision measured in Mondah Forest (`4.0 m`)**, plot-center geolocation error causes **`95.8%` relative AGB RMSE (`102.5 Mg/ha`) on small `0.0625 ha` plots** versus **`34.6%` (`39.0 Mg/ha`) on `0.25 ha` plots** — a **`2.8x` reduction in relative error** from plot-size averaging alone. Leave-one-plot-out split conformal bounds hit **`89.2%` to `89.7%` actual coverage** across every scale and error level (`90%` target).
+### 3. Mondah Field Plots vs. `Mondah_AGB_50m.tif`
 
-## Gabon 4-Site Context (`n = 40` Real Plots, `62.5 ha`, `23,215` Stems)
-
-| Site | Plots | Area [ha] | Stems | Mean AGB [Mg/ha] | Range [Mg/ha] |
+| Scale | Matched | RMSE [Mg/ha] | MAE [Mg/ha] | Bias [Mg/ha] | R^2 |
 |---|---:|---:|---:|---:|---:|
-| **Mondah** | 15 | 15.0 | 4,050 | 97.3 | 2.0 to 264.5 |
-| **Lope** | 12 | 10.5 | 3,140 | 201.9 | 0.0 to 369.6 |
-| **Rabi** | 1 | 25.0 | 11,601 | 314.3 | 314.3 |
-| **Mabounie** | 12 | 12.0 | 4,424 | 350.0 | 175.1 to 526.1 |
+| **1.0 ha** | 14/15 plots | 64.53 | 48.67 | +32.19 | **0.461** |
+| **0.25 ha** | 56/60 subplots | 95.79 | 70.47 | +30.72 | **0.372** |
 
-## Figures (300 dpi)
+*(1 plot and 4 subplots fall on raster nodata edges and are excluded.)*
 
-- `outputs/figures/fig1_gabon_4site_biomass.png`
-- `outputs/figures/fig2_mondah_multiscale_shift_error.png`
-- `outputs/figures/fig3_conformal_lopo_bounds.png`
+### 4. Multi-Sensor Ablation (Strict LOPO, `0.25 ha`)
+
+| Sensor Set | Model | Plots | Subplots | R^2 | RMSE | MAE | 90% Conformal HW | Marginal Cov |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **PolInSAR Radar Only** | Ridge | 14 | 56 | 0.196 | 108.40 | 79.93 | +/-143.76 | 91.1% |
+| **LVIS LiDAR Only** | RF | 13 | 52 | 0.747 | 63.72 | 37.56 | +/-120.46 | 90.4% |
+| **LVIS + PolInSAR Fusion** | RF | 12 | 48 | 0.749 | 64.20 | 39.97 | +/-111.06 | 89.6% |
+
+*Honest note:* On `n = 12-13` Mondah plots, adding PolInSAR to LVIS LiDAR does **not** yield a meaningful accuracy gain (`R^2 0.749 vs. 0.747`, `RMSE 64.20 vs. 63.72`). No significance test supports claiming fusion superiority on this small sample; the smaller conformal width (`+/-111.1 vs. +/-120.5`) is observed on the overlapping `n = 12` subset.
+
+### 5. Clean-Train / Shifted-Test LOPO Stress Test (`0.25 ha`, Ridge)
+
+Models are fitted strictly on unshifted (`0 m`) training plots and evaluated only on GPS-shifted held-out test plots:
+
+| Test `sigma` [m] | LVIS LiDAR Only `R^2` (RMSE) | LVIS + PolInSAR `R^2` (RMSE) | PolInSAR Only `R^2` (RMSE) |
+|---:|---:|---:|---:|
+| **0.0** | **0.742** (64.42) | 0.706 (69.40) | 0.196 (108.40) |
+| **4.0** | **0.739** (64.74) | 0.703 (69.75) | 0.206 (107.71) |
+| **8.0** | **0.720** (67.05) | 0.681 (72.32) | 0.212 (107.32) |
+| **15.0** | **0.667** (73.02) | 0.618 (78.95) | 0.167 (110.34) |
+| **25.0** | **0.584** (81.65) | 0.526 (88.04) | 0.128 (112.89) |
 
 ## Quickstart
 
 ```bash
 PYTHONPATH=src pytest -q
 PYTHONPATH=src python3 scripts/run_analysis.py
-PYTHONPATH=src python3 scripts/make_figures.py
+PYTHONPATH=src python3 scripts/validate_agb_maps.py
+PYTHONPATH=src python3 scripts/run_multimodal_fusion.py
+PYTHONPATH=src:scripts python3 scripts/run_shift_stress_fast.py
 ```
 
-Raw downloads in `data/raw/` are excluded via `.gitignore` and never redistributed.
+Raw NASA downloads (`data/raw/`) are excluded via `.gitignore` and never redistributed.
